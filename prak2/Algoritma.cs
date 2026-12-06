@@ -22,7 +22,7 @@ namespace prak2
         internal static int ClampKoordinat(int nilai, int ukuranKanvas)
         {
             if (ukuranKanvas <= 0)
-                throw new ArgumentOutOfRangeException("ukuranKanvas", "Ukuran kanvas harus positif.");
+                throw new ArgumentOutOfRangeException("ukuranKanvas");
             return Math.Max(0, Math.Min(ukuranKanvas - 1, nilai));
         }
 
@@ -46,12 +46,11 @@ namespace prak2
             int x = ClampKoordinat(xc, ukuranKanvas);
             int y = ClampKoordinat(yc, ukuranKanvas);
             int maxR = MaxRadiusDalamKanvas(x, y, ukuranKanvas);
-            int radiusAman = Math.Max(0, Math.Min(r, maxR));
             return new ParameterLingkaran
             {
                 PusatX = x,
                 PusatY = y,
-                Radius = radiusAman,
+                Radius = Math.Max(0, Math.Min(r, maxR)),
                 RadiusMaksimum = maxR
             };
         }
@@ -59,8 +58,9 @@ namespace prak2
         internal static List<Point> GarisDasar(int x1, int y1, int x2, int y2)
         {
             var titik = new List<Point>();
-            int dx = x2 - x1, dy = y2 - y1;
-            // Sumbu dominan mencegah celah pada garis curam.
+            int dx = x2 - x1;
+            int dy = y2 - y1;
+
             if (Math.Abs(dx) >= Math.Abs(dy))
             {
                 int arah = dx >= 0 ? 1 : -1;
@@ -74,11 +74,11 @@ namespace prak2
             else
             {
                 int arah = dy >= 0 ? 1 : -1;
-                double mBalik = (double)dx / dy;
+                double invM = (double)dx / dy;
                 for (int i = 0; i <= Math.Abs(dy); i++)
                 {
                     int y = y1 + i * arah;
-                    titik.Add(new Point(Bulatkan(x1 + mBalik * (y - y1)), y));
+                    titik.Add(new Point(Bulatkan(x1 + invM * (y - y1)), y));
                 }
             }
             return titik;
@@ -87,22 +87,25 @@ namespace prak2
         internal static List<Point> GarisDda(int x1, int y1, int x2, int y2)
         {
             var titik = new List<Point>();
-            int dx = x2 - x1, dy = y2 - y1;
+            int dx = x2 - x1;
+            int dy = y2 - y1;
             int langkah = Math.Max(Math.Abs(dx), Math.Abs(dy));
             if (langkah == 0)
             {
                 titik.Add(new Point(x1, y1));
                 return titik;
             }
-            double tambahX = (double)dx / langkah, tambahY = (double)dy / langkah;
-            double x = x1, y = y1;
+
+            double stepX = (double)dx / langkah;
+            double stepY = (double)dy / langkah;
+            double x = x1;
+            double y = y1;
             for (int i = 0; i <= langkah; i++)
             {
                 titik.Add(new Point(Bulatkan(x), Bulatkan(y)));
-                x += tambahX;
-                y += tambahY;
+                x += stepX;
+                y += stepY;
             }
-            // Hindari pergeseran titik akhir akibat pembulatan.
             titik[titik.Count - 1] = new Point(x2, y2);
             return titik;
         }
@@ -110,24 +113,27 @@ namespace prak2
         internal static List<Point> GarisBresenham(int x1, int y1, int x2, int y2)
         {
             var titik = new List<Point>();
-            int dx = Math.Abs(x2 - x1), dy = -Math.Abs(y2 - y1);
-            int arahX = x1 < x2 ? 1 : -1, arahY = y1 < y2 ? 1 : -1;
-            int galat = dx + dy;
+            int dx = Math.Abs(x2 - x1);
+            int dy = -Math.Abs(y2 - y1);
+            int sx = x1 < x2 ? 1 : -1;
+            int sy = y1 < y2 ? 1 : -1;
+            int err = dx + dy;
+
             while (true)
             {
                 titik.Add(new Point(x1, y1));
                 if (x1 == x2 && y1 == y2)
                     break;
-                int duaGalat = 2 * galat;
-                if (duaGalat >= dy)
+                int e2 = 2 * err;
+                if (e2 >= dy)
                 {
-                    galat += dy;
-                    x1 += arahX;
+                    err += dy;
+                    x1 += sx;
                 }
-                if (duaGalat <= dx)
+                if (e2 <= dx)
                 {
-                    galat += dx;
-                    y1 += arahY;
+                    err += dx;
+                    y1 += sy;
                 }
             }
             return titik;
@@ -135,7 +141,7 @@ namespace prak2
 
         internal static List<Point> LingkaranDasar(int xc, int yc, int r)
         {
-            PeriksaRadius(r);
+            CekRadius(r);
             var titik = new List<Point>();
             for (int x = -r; x <= r; x++)
             {
@@ -148,7 +154,7 @@ namespace prak2
 
         internal static List<Point> LingkaranPolar(int xc, int yc, int r)
         {
-            PeriksaRadius(r);
+            CekRadius(r);
             var titik = new List<Point>();
             if (r == 0)
             {
@@ -156,13 +162,12 @@ namespace prak2
                 return titik;
             }
 
-            // Hitung satu kuadran, lalu cerminkan ke kuadran lain.
             int langkah = (int)Math.Ceiling(Math.PI * r);
             for (int i = 0; i <= langkah; i++)
             {
-                double theta = (Math.PI / 2) * i / langkah;
-                int x = Bulatkan(r * Math.Cos(theta));
-                int y = Bulatkan(r * Math.Sin(theta));
+                double sudut = (Math.PI / 2) * i / langkah;
+                int x = Bulatkan(r * Math.Cos(sudut));
+                int y = Bulatkan(r * Math.Sin(sudut));
                 titik.Add(new Point(xc + x, yc + y));
                 titik.Add(new Point(xc - x, yc + y));
                 titik.Add(new Point(xc + x, yc - y));
@@ -173,12 +178,14 @@ namespace prak2
 
         internal static List<Point> LingkaranBresenham(int xc, int yc, int r)
         {
-            PeriksaRadius(r);
+            CekRadius(r);
             var titik = new List<Point>();
-            int x = 0, y = r, d = 3 - 2 * r;
+            int x = 0;
+            int y = r;
+            int d = 3 - 2 * r;
             while (x <= y)
             {
-                TambahDelapanTitik(titik, xc, yc, x, y);
+                PlotSimetri(titik, xc, yc, x, y);
                 if (d < 0)
                 {
                     d += 4 * x + 6;
@@ -193,7 +200,7 @@ namespace prak2
             return titik;
         }
 
-        private static void TambahDelapanTitik(List<Point> titik, int xc, int yc, int x, int y)
+        private static void PlotSimetri(List<Point> titik, int xc, int yc, int x, int y)
         {
             titik.Add(new Point(xc + x, yc + y));
             titik.Add(new Point(xc - x, yc + y));
@@ -205,10 +212,10 @@ namespace prak2
             titik.Add(new Point(xc - y, yc - x));
         }
 
-        private static void PeriksaRadius(int r)
+        private static void CekRadius(int r)
         {
             if (r < 0)
-                throw new ArgumentOutOfRangeException("r", "Radius tidak boleh negatif.");
+                throw new ArgumentOutOfRangeException("r");
         }
     }
 }

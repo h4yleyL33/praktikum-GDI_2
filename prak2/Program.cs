@@ -8,7 +8,7 @@ namespace prak2
 {
     internal static class Program
     {
-        internal const int UkuranKanvas = 201; // Koordinat piksel 0..200 inklusif.
+        internal const int UkuranKanvas = 201;
         internal const int BatasMaksKoordinat = UkuranKanvas - 1;
         private const int MarginKiri = 32;
         private const int MarginAtas = 22;
@@ -31,8 +31,8 @@ namespace prak2
         {
             var form = new Form
             {
-                Text = "Algoritma Penggambaran Objek Primitif — Praktikum 2",
-                ClientSize = new Size(1062, 704),
+                Text = "Algoritma Penggambaran Objek Primitif",
+                ClientSize = new Size(1016, 608),
                 Font = new Font("Segoe UI", 9F),
                 FormBorderStyle = FormBorderStyle.FixedSingle,
                 MaximizeBox = false,
@@ -42,36 +42,31 @@ namespace prak2
                 ForeColor = Color.FromArgb(30, 41, 59)
             };
 
-            TambahLabel(form, "PENGGAMBARAN OBJEK PRIMITIF", 18, 10, 900, 28, true, 15F);
-            TambahLabel(form, "Praktikum 2  ·  Enam algoritma garis & lingkaran real-time dengan slider tervalidasi dan sumbu koordinat (0–200)",
-                20, 38, 980, 20, false, 8.5F, Color.FromArgb(100, 116, 139));
-
             var kanvasGaris = new PictureBox[3];
-            var jumlahGaris = new Label[3];
             var kanvasLingkaran = new PictureBox[3];
-            var jumlahLingkaran = new Label[3];
             var sliderGaris = new TrackBar[4];
             var nilaiGaris = new Label[4];
             var sliderLingkaran = new TrackBar[3];
             var nilaiLingkaran = new Label[3];
 
-            GroupBox bagianGaris = BuatBagian(form, "PENGGAMBARAN GARIS", 64);
-            GroupBox bagianLingkaran = BuatBagian(form, "PENGGAMBARAN LINGKARAN", 384);
+            GroupBox bagianGaris = BuatBagian(form, "PENGGAMBARAN GARIS", 12);
+            GroupBox bagianLingkaran = BuatBagian(form, "PENGGAMBARAN LINGKARAN", 308);
 
-            BuatKanvas(bagianGaris, new[] { "DASAR", "DDA", "Bresenham" }, kanvasGaris, jumlahGaris);
-            BuatKanvas(bagianLingkaran, new[] { "DASAR", "Polar", "Bresenham" }, kanvasLingkaran, jumlahLingkaran);
+            BuatKanvas(bagianGaris, new[] { "DASAR", "DDA", "Bresenham" }, kanvasGaris);
+            BuatKanvas(bagianLingkaran, new[] { "DASAR", "Polar", "Bresenham" }, kanvasLingkaran);
 
             bool sedangSinkron = false;
-            Label infoLingkaran = null;
 
             Action renderGaris = delegate
             {
-                int x1 = sliderGaris[0].Value, y1 = sliderGaris[1].Value;
-                int x2 = sliderGaris[2].Value, y2 = sliderGaris[3].Value;
+                int x1 = sliderGaris[0].Value;
+                int y1 = sliderGaris[1].Value;
+                int x2 = sliderGaris[2].Value;
+                int y2 = sliderGaris[3].Value;
                 Color warna = Color.FromArgb(29, 78, 216);
-                Tampilkan(kanvasGaris[0], jumlahGaris[0], Algoritma.GarisDasar(x1, y1, x2, y2), warna, null);
-                Tampilkan(kanvasGaris[1], jumlahGaris[1], Algoritma.GarisDda(x1, y1, x2, y2), warna, null);
-                Tampilkan(kanvasGaris[2], jumlahGaris[2], Algoritma.GarisBresenham(x1, y1, x2, y2), warna, null);
+                Tampilkan(kanvasGaris[0], Algoritma.GarisDasar(x1, y1, x2, y2), warna, null);
+                Tampilkan(kanvasGaris[1], Algoritma.GarisDda(x1, y1, x2, y2), warna, null);
+                Tampilkan(kanvasGaris[2], Algoritma.GarisBresenham(x1, y1, x2, y2), warna, null);
             };
 
             Action renderLingkaran = delegate
@@ -82,7 +77,6 @@ namespace prak2
                     sliderLingkaran[2].Value,
                     UkuranKanvas);
 
-                // Clamp nilai terlebih dahulu sebelum memperkecil Maximum agar TrackBar tidak pernah crash.
                 sedangSinkron = true;
                 try
                 {
@@ -93,9 +87,6 @@ namespace prak2
                     nilaiLingkaran[0].Text = p.PusatX.ToString();
                     nilaiLingkaran[1].Text = p.PusatY.ToString();
                     nilaiLingkaran[2].Text = p.Radius.ToString();
-                    if (infoLingkaran != null)
-                        infoLingkaran.Text = string.Format("Maks R aman: {0} px\nPusat ({1}, {2}) terjaga di kanvas 0–200.",
-                            p.RadiusMaksimum, p.PusatX, p.PusatY);
                 }
                 finally
                 {
@@ -104,23 +95,21 @@ namespace prak2
 
                 Color warna = Color.FromArgb(15, 118, 110);
                 Point pusat = new Point(p.PusatX, p.PusatY);
-                Tampilkan(kanvasLingkaran[0], jumlahLingkaran[0], Algoritma.LingkaranDasar(p.PusatX, p.PusatY, p.Radius), warna, pusat);
-                Tampilkan(kanvasLingkaran[1], jumlahLingkaran[1], Algoritma.LingkaranPolar(p.PusatX, p.PusatY, p.Radius), warna, pusat);
-                Tampilkan(kanvasLingkaran[2], jumlahLingkaran[2], Algoritma.LingkaranBresenham(p.PusatX, p.PusatY, p.Radius), warna, pusat);
+                Tampilkan(kanvasLingkaran[0], Algoritma.LingkaranDasar(p.PusatX, p.PusatY, p.Radius), warna, pusat);
+                Tampilkan(kanvasLingkaran[1], Algoritma.LingkaranPolar(p.PusatX, p.PusatY, p.Radius), warna, pusat);
+                Tampilkan(kanvasLingkaran[2], Algoritma.LingkaranBresenham(p.PusatX, p.PusatY, p.Radius), warna, pusat);
             };
 
-            // Kontrol Garis: 4 Slider tervalidasi (X1, Y1, X2, Y2) real-time.
             string[] namaGaris = { "X1", "Y1", "X2", "Y2" };
-            string[] labelGaris = { "Titik 1 — X", "Titik 1 — Y", "Titik 2 — X", "Titik 2 — Y" };
             int[] awalGaris = { 20, 35, 180, 165 };
             for (int i = 0; i < 4; i++)
             {
                 int idx = i;
                 int y = 24 + i * 54;
-                TambahLabel(bagianGaris, labelGaris[i], 16, y, 130, 18, true, 8.5F);
-                nilaiGaris[i] = TambahLabel(bagianGaris, awalGaris[i].ToString(), 164, y, 60, 18, true, 8.5F, Color.FromArgb(29, 78, 216));
+                TambahLabel(bagianGaris, namaGaris[i], 14, y, 100, 18, true, 8.5F);
+                nilaiGaris[i] = TambahLabel(bagianGaris, awalGaris[i].ToString(), 144, y, 56, 18, true, 8.5F, Color.FromArgb(29, 78, 216));
                 nilaiGaris[i].TextAlign = ContentAlignment.MiddleRight;
-                sliderGaris[i] = BuatSlider(bagianGaris, namaGaris[i], 12, y + 18, 0, BatasMaksKoordinat, awalGaris[i]);
+                sliderGaris[i] = BuatSlider(bagianGaris, namaGaris[i], 10, y + 18, 0, BatasMaksKoordinat, awalGaris[i]);
                 sliderGaris[i].ValueChanged += delegate
                 {
                     nilaiGaris[idx].Text = sliderGaris[idx].Value.ToString();
@@ -128,8 +117,7 @@ namespace prak2
                         renderGaris();
                 };
             }
-            TambahLabel(bagianGaris, "Rentang slider: 0 – 200 px (real-time)", 16, 240, 212, 18, false, 8F, Color.FromArgb(100, 116, 139));
-            TambahTombol(bagianGaris, "Reset Garis", 16, 264, delegate
+            TambahTombol(bagianGaris, "Reset", 14, 244, delegate
             {
                 sedangSinkron = true;
                 for (int i = 0; i < 4; i++)
@@ -141,19 +129,18 @@ namespace prak2
                 renderGaris();
             });
 
-            // Kontrol Lingkaran: 3 Slider tervalidasi (PusatX, PusatY, Radius) real-time.
             string[] namaLingkaran = { "PusatX", "PusatY", "Radius" };
-            string[] labelLingkaran = { "Pusat X", "Pusat Y", "Radius (R)" };
+            string[] labelLingkaran = { "X", "Y", "Radius" };
             int[] awalLingkaran = { 100, 100, 75 };
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;
-                int y = 26 + i * 60;
-                TambahLabel(bagianLingkaran, labelLingkaran[i], 16, y, 130, 18, true, 8.5F);
-                nilaiLingkaran[i] = TambahLabel(bagianLingkaran, awalLingkaran[i].ToString(), 164, y, 60, 18, true, 8.5F, Color.FromArgb(15, 118, 110));
+                int y = 36 + i * 64;
+                TambahLabel(bagianLingkaran, labelLingkaran[i], 14, y, 100, 18, true, 8.5F);
+                nilaiLingkaran[i] = TambahLabel(bagianLingkaran, awalLingkaran[i].ToString(), 144, y, 56, 18, true, 8.5F, Color.FromArgb(15, 118, 110));
                 nilaiLingkaran[i].TextAlign = ContentAlignment.MiddleRight;
                 int maksAwal = i == 2 ? Algoritma.MaxRadiusDalamKanvas(awalLingkaran[0], awalLingkaran[1], UkuranKanvas) : BatasMaksKoordinat;
-                sliderLingkaran[i] = BuatSlider(bagianLingkaran, namaLingkaran[i], 12, y + 19, 0, maksAwal, awalLingkaran[i]);
+                sliderLingkaran[i] = BuatSlider(bagianLingkaran, namaLingkaran[i], 10, y + 19, 0, maksAwal, awalLingkaran[i]);
                 sliderLingkaran[i].ValueChanged += delegate
                 {
                     nilaiLingkaran[idx].Text = sliderLingkaran[idx].Value.ToString();
@@ -161,8 +148,7 @@ namespace prak2
                         renderLingkaran();
                 };
             }
-            infoLingkaran = TambahLabel(bagianLingkaran, "", 16, 208, 212, 46, false, 8F, Color.FromArgb(71, 85, 105));
-            TambahTombol(bagianLingkaran, "Reset Lingkaran", 16, 264, delegate
+            TambahTombol(bagianLingkaran, "Reset", 14, 244, delegate
             {
                 sedangSinkron = true;
                 sliderLingkaran[0].Value = awalLingkaran[0];
@@ -189,8 +175,8 @@ namespace prak2
             var bagian = new GroupBox
             {
                 Text = judul,
-                Location = new Point(18, y),
-                Size = new Size(1026, 308),
+                Location = new Point(14, y),
+                Size = new Size(988, 286),
                 BackColor = Color.White,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(30, 41, 59)
@@ -222,7 +208,6 @@ namespace prak2
             var slider = new TrackBar
             {
                 Name = nama,
-                AccessibleName = nama,
                 Minimum = min,
                 Maximum = max,
                 Value = Math.Max(min, Math.Min(max, nilai)),
@@ -231,7 +216,7 @@ namespace prak2
                 TickStyle = TickStyle.None,
                 AutoSize = false,
                 Location = new Point(x, y),
-                Size = new Size(216, 28),
+                Size = new Size(194, 28),
                 BackColor = Color.White
             };
             induk.Controls.Add(slider);
@@ -244,7 +229,7 @@ namespace prak2
             {
                 Text = teks,
                 Location = new Point(x, y),
-                Size = new Size(208, 28),
+                Size = new Size(188, 28),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Regular),
                 UseVisualStyleBackColor = true
             };
@@ -252,26 +237,23 @@ namespace prak2
             induk.Controls.Add(tombol);
         }
 
-        private static void BuatKanvas(Control bagian, string[] nama, PictureBox[] daftar, Label[] jumlah)
+        private static void BuatKanvas(Control bagian, string[] nama, PictureBox[] daftar)
         {
             for (int i = 0; i < 3; i++)
             {
-                int x = 244 + i * 259;
-                Label judul = TambahLabel(bagian, nama[i], x, 20, LebarBitmap + 2, 20, true, 9F);
+                int x = 220 + i * 254;
+                Label judul = TambahLabel(bagian, nama[i], x, 18, LebarBitmap + 2, 18, true, 9F);
                 judul.TextAlign = ContentAlignment.MiddleCenter;
                 daftar[i] = new PictureBox
                 {
                     Name = "Kanvas_" + bagian.Text + "_" + nama[i],
-                    AccessibleName = "Kanvas " + bagian.Text + " " + nama[i],
-                    Location = new Point(x, 42),
+                    Location = new Point(x, 38),
                     Size = new Size(LebarBitmap + 2, TinggiBitmap + 2),
                     BorderStyle = BorderStyle.FixedSingle,
                     BackColor = Color.White,
                     SizeMode = PictureBoxSizeMode.Normal
                 };
                 bagian.Controls.Add(daftar[i]);
-                jumlah[i] = TambahLabel(bagian, "", x, 280, LebarBitmap + 2, 18, false, 8F, Color.FromArgb(100, 116, 139));
-                jumlah[i].TextAlign = ContentAlignment.MiddleCenter;
             }
         }
 
@@ -284,10 +266,8 @@ namespace prak2
                 var areaKanvas = new Rectangle(MarginKiri, MarginAtas, UkuranKanvas, UkuranKanvas);
                 g.FillRectangle(Brushes.White, areaKanvas);
 
-                // Gambar garis grid 50px & penanda sumbu koordinat 0, 50, 100, 150, 200.
                 using (var penaGrid = new Pen(Color.FromArgb(232, 238, 245), 1F))
                 using (var penaTick = new Pen(Color.FromArgb(148, 163, 184), 1F))
-                using (var penaBingkai = new Pen(Color.FromArgb(148, 163, 184), 1F))
                 using (var fontSumbu = new Font("Segoe UI", 7F))
                 using (var kuasTeks = new SolidBrush(Color.FromArgb(71, 85, 105)))
                 using (var tengah = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Far })
@@ -303,17 +283,14 @@ namespace prak2
                             g.DrawLine(penaGrid, px, MarginAtas, px, MarginAtas + BatasMaksKoordinat);
                             g.DrawLine(penaGrid, MarginKiri, py, MarginKiri + BatasMaksKoordinat, py);
                         }
-                        // Tick dan angka sumbu X (atas).
                         g.DrawLine(penaTick, px, MarginAtas - 4, px, MarginAtas);
                         g.DrawString(nilai.ToString(), fontSumbu, kuasTeks, new PointF(px, MarginAtas - 4), tengah);
-                        // Tick dan angka sumbu Y (kiri).
                         g.DrawLine(penaTick, MarginKiri - 4, py, MarginKiri, py);
                         g.DrawString(nilai.ToString(), fontSumbu, kuasTeks, new PointF(MarginKiri - 5, py), kanan);
                     }
-                    g.DrawRectangle(penaBingkai, MarginKiri, MarginAtas, BatasMaksKoordinat, BatasMaksKoordinat);
+                    g.DrawRectangle(penaTick, MarginKiri, MarginAtas, BatasMaksKoordinat, BatasMaksKoordinat);
                 }
 
-                // Tanda silang tipis untuk titik pusat lingkaran agar koordinat terbaca jelas.
                 if (pusat.HasValue)
                 {
                     int cx = MarginKiri + pusat.Value.X;
@@ -326,7 +303,6 @@ namespace prak2
                 }
             }
 
-            // Plot piksel algoritma tepat di offset (MarginKiri, MarginAtas).
             foreach (Point p in titik)
             {
                 if (p.X >= 0 && p.X < UkuranKanvas && p.Y >= 0 && p.Y < UkuranKanvas)
@@ -335,12 +311,11 @@ namespace prak2
             return gambar;
         }
 
-        private static void Tampilkan(PictureBox panel, Label jumlah, List<Point> titik, Color warna, Point? pusat)
+        private static void Tampilkan(PictureBox panel, List<Point> titik, Color warna, Point? pusat)
         {
             Image lama = panel.Image;
             panel.Image = RasterkanDenganSumbu(titik, warna, pusat);
             if (lama != null) lama.Dispose();
-            jumlah.Text = new HashSet<Point>(titik).Count + " piksel unik";
         }
 
         private static void LepaskanGambar(PictureBox[] daftar)

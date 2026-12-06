@@ -1,1 +1,1 @@
-LULUS: 1070 kasus uji algoritma, validasi batas kanvas, slider ekstrem, dan 5 screenshot GUI.
+LULUS: 1070 kasus uji algoritma, batas kanvas, slider ekstrem, dan 5 screenshot GUI.
